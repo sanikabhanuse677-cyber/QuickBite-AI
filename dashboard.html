@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard — QuickBite AI</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="loaderOverlay" class="loader-overlay">
+  <div class="spinner"></div>
+  <div class="loader-text">Analyzing your nutrition…</div>
+</div>
+
+<div class="page-wrap">
+
+  <nav class="navbar">
+    <a href="index.html" class="brand">
+      <span class="logo-emoji">🍜</span>
+      QuickBite AI
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="history.html">History</a></li>
+      <li><a href="index.html" id="logoutLink">Logout</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark/light mode">
+        <span class="knob">🌙</span>
+      </button>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="dash-wrap">
+    <div class="dash-header">
+      <div>
+        <h1 id="greeting">Welcome back 👋</h1>
+        <p>Here's your nutrition snapshot for today.</p>
+      </div>
+      <a href="history.html" class="btn btn-ghost btn-sm">View History 📅</a>
+    </div>
+
+    <div class="dash-grid">
+      <!-- Left column -->
+      <div>
+        <div class="panel glass" style="margin-bottom:24px;">
+          <h3>🍽️ Add a Meal</h3>
+          <form class="meal-input-row" id="mealForm">
+            <input type="text" id="mealInput" placeholder="What did you eat? (e.g. Grilled chicken salad)" autocomplete="off" />
+            <button type="submit" class="btn btn-primary">
+              <span id="addMealText">Add Meal</span>
+              <span class="mini-spinner" id="addMealSpinner"></span>
+            </button>
+          </form>
+          <div class="meal-list" id="mealList">
+            <!-- meals injected by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Right column -->
+      <div>
+        <div class="panel glass" style="margin-bottom:24px;">
+          <h3>📊 Nutrition Summary</h3>
+          <div class="nutri-grid">
+            <div class="nutri-box calories">
+              <div class="val" id="totalCalories">0</div>
+              <div class="label">Calories</div>
+            </div>
+            <div class="nutri-box protein">
+              <div class="val" id="totalProtein">0g</div>
+              <div class="label">Protein</div>
+            </div>
+            <div class="nutri-box carbs">
+              <div class="val" id="totalCarbs">0g</div>
+              <div class="label">Carbs</div>
+            </div>
+            <div class="nutri-box fats">
+              <div class="val" id="totalFats">0g</div>
+              <div class="label">Fats</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="suggestion-box panel glass">
+          <h3>🤖 AI Suggestions</h3>
+          <div class="suggestion-list" id="suggestionList">
+            <div class="suggestion-item">👋 Add a meal to get personalized suggestions.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    © 2026 QuickBite AI. All rights reserved.
+  </footer>
+
+</div>
+
+<script src="script.js"></script>
+<script>
+  /* ---------------- Init ---------------- */
+  let meals = qbGetTodayMeals();
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const user = JSON.parse(localStorage.getItem("qb_user") || "null");
+    if (user && user.name) {
+      document.getElementById("greeting").textContent = `Welcome back, ${user.name.split(" ")[0]} 👋`;
+    }
+    renderMeals();
+    renderTotals();
+    renderSuggestions();
+  });
+
+  document.getElementById("logoutLink").addEventListener("click", () => {
+    localStorage.removeItem("qb_user");
+  });
+
+  /* ---------------- Simulated AI nutrition generator ---------------- */
+  function generateNutrition(mealName) {
+    const lower = mealName.toLowerCase();
+    let base = { calories: 300, protein: 15, carbs: 35, fats: 10 };
+
+    // Adjust "realism" based on keywords
+    if (/chicken|egg|fish|paneer|tofu|beef|meat|protein/.test(lower)) {
+      base.protein += 20;
+      base.calories += 80;
+    }
+    if (/rice|bread|pasta|noodle|potato|roti|carb/.test(lower)) {
+      base.carbs += 25;
+      base.calories += 60;
+    }
+    if (/pizza|burger|fries|fried|cheese|dessert|cake|sweet|sugar/.test(lower)) {
+      base.fats += 15;
+      base.calories += 150;
+    }
+    if (/salad|vegetable|veggie|fruit|greens/.test(lower)) {
+      base.calories -= 60;
+      base.fats -= 3;
+    }
+
+    // Random realistic variation
+    const randRange = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+    return {
+      calories: Math.max(80, base.calories + randRange(-40, 60)),
+      protein: Math.max(2, base.protein + randRange(-5, 8)),
+      carbs: Math.max(2, base.carbs + randRange(-8, 12)),
+      fats: Math.max(1, base.fats + randRange(-4, 6)),
+    };
+  }
+
+  /* ---------------- Add meal ---------------- */
+  document.getElementById("mealForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const input = document.getElementById("mealInput");
+    const name = input.value.trim();
+    if (!name) {
+      showToast("Please enter a meal name", "⚠️");
+      return;
+    }
+
+    const addText = document.getElementById("addMealText");
+    const addSpinner = document.getElementById("addMealSpinner");
+    addSpinner.style.display = "inline-block";
+    addText.textContent = "Analyzing...";
+
+    setTimeout(() => {
+      const nutrition = generateNutrition(name);
+      const meal = {
+        id: Date.now(),
+        name,
+        ...nutrition,
+      };
+      meals.push(meal);
+      qbSaveTodayMeals(meals);
+      qbSyncHistory();
+
+      renderMeals();
+      renderTotals();
+      renderSuggestions();
+
+      input.value = "";
+      addSpinner.style.display = "none";
+      addText.textContent = "Add Meal";
+      showToast(`"${name}" added — ${nutrition.calories} kcal`, "✅");
+    }, 700);
+  });
+
+  /* ---------------- Remove meal ---------------- */
+  function removeMeal(id) {
+    meals = meals.filter((m) => m.id !== id);
+    qbSaveTodayMeals(meals);
+    qbSyncHistory();
+    renderMeals();
+    renderTotals();
+    renderSuggestions();
+    showToast("Meal removed", "🗑️");
+  }
+
+  /* ---------------- Render meal list ---------------- */
+  function renderMeals() {
+    const list = document.getElementById("mealList");
+    if (meals.length === 0) {
+      list.innerHTML = `<div class="empty-state">No meals logged yet today. Add your first meal above! 🍽️</div>`;
+      return;
+    }
+    list.innerHTML = meals
+      .map(
+        (m) => `
+        <div class="meal-item">
+          <div>
+            <div class="meal-name">${escapeHtml(m.name)}</div>
+            <div class="meal-cal">${m.calories} kcal · P${m.protein}g · C${m.carbs}g · F${m.fats}g</div>
+          </div>
+          <button class="remove-btn" onclick="removeMeal(${m.id})" aria-label="Remove meal">✕</button>
+        </div>`
+      )
+      .join("");
+  }
+
+  /* ---------------- Render totals ---------------- */
+  function renderTotals() {
+    const totals = meals.reduce(
+      (acc, m) => {
+        acc.calories += m.calories;
+        acc.protein += m.protein;
+        acc.carbs += m.carbs;
+        acc.fats += m.fats;
+        return acc;
+      },
+      { calories: 0, protein: 0, carbs: 0, fats: 0 }
+    );
+
+    document.getElementById("totalCalories").textContent = totals.calories;
+    document.getElementById("totalProtein").textContent = totals.protein + "g";
+    document.getElementById("totalCarbs").textContent = totals.carbs + "g";
+    document.getElementById("totalFats").textContent = totals.fats + "g";
+  }
+
+  /* ---------------- AI Suggestions logic ---------------- */
+  function renderSuggestions() {
+    const box = document.getElementById("suggestionList");
+
+    if (meals.length === 0) {
+      box.innerHTML = `<div class="suggestion-item">👋 Add a meal to get personalized suggestions.</div>`;
+      return;
+    }
+
+    const totals = meals.reduce(
+      (acc, m) => {
+        acc.calories += m.calories;
+        acc.protein += m.protein;
+        acc.carbs += m.carbs;
+        acc.fats += m.fats;
+        return acc;
+      },
+      { calories: 0, protein: 0, carbs: 0, fats: 0 }
+    );
+
+    const suggestions = [];
+
+    if (totals.protein < 50) {
+      suggestions.push("💪 Increase protein intake — try eggs, chicken, or legumes.");
+    }
+    if (totals.fats > 70) {
+      suggestions.push("🥗 Reduce fat intake — opt for grilled over fried options.");
+    }
+    if (totals.carbs > 150) {
+      suggestions.push("🍞 Reduce refined carbs — balance with more fiber-rich veggies.");
+    }
+    if (totals.calories > 2200) {
+      suggestions.push("⚖️ You're above your daily calorie target — consider a lighter dinner.");
+    }
+    if (totals.calories < 800 && meals.length >= 1) {
+      suggestions.push("🍽️ Your calorie intake looks low — make sure you're eating enough.");
+    }
+    if (meals.length >= 3) {
+      suggestions.push("🌿 Great consistency! Keep logging meals to improve suggestion accuracy.");
+    }
+    if (suggestions.length === 0) {
+      suggestions.push("✅ Your nutrition looks balanced — keep it up!");
+    }
+
+    box.innerHTML = suggestions
+      .map((s) => `<div class="suggestion-item">${s}</div>`)
+      .join("");
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+</script>
+</body>
+</html>

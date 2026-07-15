@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QuickBite AI — Smart Food Suggestions in Seconds</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="loaderOverlay" class="loader-overlay">
+  <div class="spinner"></div>
+  <div class="loader-text">Loading QuickBite AI…</div>
+</div>
+
+<div class="page-wrap">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="index.html" class="brand">
+      <span class="logo-emoji">🍜</span>
+      QuickBite AI
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html#features">Features</a></li>
+      <li><a href="index.html#how">How it Works</a></li>
+      <li><a href="login.html">Login</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark/light mode">
+        <span class="knob">🌙</span>
+      </button>
+      <a href="login.html" class="btn btn-primary btn-sm">Get Started</a>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-floats">
+      <img class="float-img" style="--rot:-8deg; top:8%; left:2%; width:170px;"
+           src="https://images.unsplash.com/photo-1550547660-d9450f859349?w=400&q=80" alt="" />
+      <img class="float-img" style="--rot:6deg; top:6%; right:3%; width:190px;"
+           src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&q=80" alt="" />
+      <img class="float-img" style="--rot:-4deg; bottom:4%; left:6%; width:180px;"
+           src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&q=80" alt="" />
+      <img class="float-img" style="--rot:5deg; bottom:2%; right:6%; width:170px;"
+           src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&q=80" alt="" />
+    </div>
+    <div class="hero-inner">
+      <div class="hero-card glass" style="grid-column: 1 / -1;">
+        <span class="hero-eyebrow">AI Nutrition Assistant</span>
+        <h1>Quick<span class="accent-text">Bite</span> AI</h1>
+        <p class="subtitle">Smart Food Suggestions in Seconds. Log a meal, get instant nutrition insights, and eat smarter every day.</p>
+        <a href="login.html" class="btn btn-primary">Get Suggestions 🍽️</a>
+        <div class="hero-search">
+          <input type="text" placeholder="What are you currently eating?" />
+          <button class="btn btn-primary btn-sm" onclick="location.href='login.html'">Go</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider">
+    <svg width="60" height="50" viewBox="0 0 60 50" fill="none">
+      <circle cx="10" cy="10" r="7" stroke="#7fe0c4" stroke-width="2.5"/>
+      <circle cx="50" cy="40" r="7" stroke="#7fe0c4" stroke-width="2.5"/>
+      <path d="M15 14 L45 36" stroke="#7fe0c4" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- Features -->
+  <section class="features" id="features">
+    <h2 class="section-title">Eat Smarter, Live Better</h2>
+    <p class="section-sub">Your AI-powered daily nutrition &amp; meal assistant — no more guesswork, just smarter, healthier eating every day.</p>
+    <div class="feature-grid">
+      <div class="feature-card glass">
+        <div class="feature-icon">🤖</div>
+        <h3>Smart Suggestions</h3>
+        <p>Get personalized meal suggestions instantly, tailored to your goals and eating habits.</p>
+      </div>
+      <div class="feature-card glass">
+        <div class="feature-icon">📊</div>
+        <h3>Nutrition Tracking</h3>
+        <p>Track your daily meals and instantly see calories, protein, carbs, and fats.</p>
+      </div>
+      <div class="feature-card glass">
+        <div class="feature-icon">⚡</div>
+        <h3>Easy to Use</h3>
+        <p>Log meals in seconds with a clean, simple interface built for real life.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider">
+    <svg width="60" height="50" viewBox="0 0 60 50" fill="none">
+      <circle cx="10" cy="10" r="7" stroke="#7fe0c4" stroke-width="2.5"/>
+      <circle cx="50" cy="40" r="7" stroke="#7fe0c4" stroke-width="2.5"/>
+      <path d="M15 14 L45 36" stroke="#7fe0c4" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- How it works -->
+  <section class="how" id="how">
+    <div class="how-card glass">
+      <h2 class="section-title" style="margin-bottom:0;">How it Works</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h4>Add Meals</h4>
+          <p>Log what you eat in seconds.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h4>AI Analysis</h4>
+          <p>Ridiculous calories and nutrients, analyzed.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h4>Get Insights</h4>
+          <p>Personalized health suggestions.</p>
+        </div>
+      </div>
+      <p class="desc">From tracking your meals to understanding your nutrition, QuickBite AI helps you make smarter and healthier food choices effortlessly.</p>
+    </div>
+  </section>
+
+  <div class="section-divider">
+    <svg width="60" height="50" viewBox="0 0 60 50" fill="none">
+      <circle cx="10" cy="10" r="7" stroke="#7fe0c4" stroke-width="2.5"/>
+      <circle cx="50" cy="40" r="7" stroke="#7fe0c4" stroke-width="2.5"/>
+      <path d="M15 14 L45 36" stroke="#7fe0c4" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="cta-card glass">
+      <h2>Start Your Healthy Journey Today 🌿</h2>
+      <p>Join QuickBite AI and let smart suggestions guide your meals.</p>
+      <a href="login.html" class="btn btn-primary">Get Started</a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    © 2026 QuickBite AI. All rights reserved.
+  </footer>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

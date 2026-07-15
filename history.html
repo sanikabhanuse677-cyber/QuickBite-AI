@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>History — QuickBite AI</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="loaderOverlay" class="loader-overlay">
+  <div class="spinner"></div>
+  <div class="loader-text">Loading your history…</div>
+</div>
+
+<div class="page-wrap">
+
+  <nav class="navbar">
+    <a href="index.html" class="brand">
+      <span class="logo-emoji">🍜</span>
+      QuickBite AI
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="history.html">History</a></li>
+      <li><a href="index.html">Logout</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark/light mode">
+        <span class="knob">🌙</span>
+      </button>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="history-wrap">
+    <div class="history-inner">
+      <div class="dash-header" style="margin-bottom:24px;">
+        <div>
+          <h1 style="font-size:1.7rem;font-weight:800;">📅 Meal History</h1>
+          <p style="color:var(--text-muted);font-size:0.92rem;">A record of everything you've logged so far.</p>
+        </div>
+        <a href="dashboard.html" class="btn btn-ghost btn-sm">← Back to Dashboard</a>
+      </div>
+
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    © 2026 QuickBite AI. All rights reserved.
+  </footer>
+
+</div>
+
+<script src="script.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    qbSyncHistory(); // make sure today's data is up to date
+    renderHistory();
+  });
+
+  function renderHistory() {
+    const history = qbGetHistory();
+    const container = document.getElementById("historyList");
+    const dates = Object.keys(history).sort((a, b) => new Date(b) - new Date(a));
+
+    if (dates.length === 0) {
+      container.innerHTML = `
+        <div class="panel glass empty-state">
+          No history yet. Start logging meals on your dashboard! 🍽️
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = dates
+      .map((dateKey) => {
+        const day = history[dateKey];
+        const prettyDate = new Date(dateKey + "T00:00:00").toLocaleDateString(undefined, {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+
+        const mealsHtml =
+          day.meals && day.meals.length
+            ? day.meals.map((m) => `<span class="history-chip">${escapeHtml(m)}</span>`).join("")
+            : `<span class="history-chip">No meals logged</span>`;
+
+        return `
+          <div class="history-day glass">
+            <div class="history-day-head">
+              <div class="date">${prettyDate}</div>
+              <div class="total-cal">${day.totalCalories || 0} kcal total</div>
+            </div>
+            <div class="history-meals">${mealsHtml}</div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+</script>
+</body>
+</html>
